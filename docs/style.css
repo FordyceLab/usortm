@@ -787,6 +787,61 @@ pre:hover .code-copy-btn {
   background: var(--color-border);
 }
 
+/* Citation card */
+.citation {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.citation-title {
+  display: block;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-text);
+  margin-bottom: 0.4rem;
+}
+
+.citation-title:hover {
+  color: var(--color-link);
+}
+
+.citation-authors,
+.citation-source {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.citation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.citation-actions button {
+  padding: 0.4rem 0.8rem;
+  font: 500 0.8125rem var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-sidebar);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.citation-actions button:hover {
+  background: var(--color-border);
+}
+
+@media (hover: none) {
+  .citation-actions button {
+    min-height: 44px;
+  }
+}
+
 /* Feature grid */
 .feature-grid {
   display: grid;
