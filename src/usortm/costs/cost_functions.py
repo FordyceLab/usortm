@@ -421,8 +421,7 @@ def usortm_synthesis_cost(n_seqs,
     For sequences >350 bp, uses Twist Gene Pools pricing. Substitution and
     tiled-assembly libraries synthesize short (~30 bp) inserts rather than the
     full-length construct, so they are priced by passing the insert length
-    (see estimate.TILED_ASSEMBLY_INSERT_LENGTH and docs/generate_cost_data.py),
-    which routes through the oligo-pool branch above.
+    (see estimate.TILED_ASSEMBLY_INSERT_LENGTH), which routes through the oligo-pool branch above.
     """
     methods = _get_methods(methods_dir)
 

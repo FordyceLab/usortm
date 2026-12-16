@@ -89,8 +89,7 @@ html, body {
 pre,
 .callout,
 .feature-card,
-.result-card,
-.cost-chart {
+.result-card {
   transition: background-color 0.2s ease-in-out,
               color 0.2s ease-in-out,
               border-color 0.2s ease-in-out,
@@ -501,60 +500,6 @@ a:hover {
   color: var(--color-text-muted);
 }
 
-/* Input sentence styling */
-.input-sentence {
-  font-size: 1.25rem;
-  line-height: 2.5;
-  margin: 2rem 0;
-}
-
-/* "What will it cost?" sentence — uses &nbsp; to bind each input
-   to its surrounding word so values never orphan, while letting the rest wrap
-   at natural word boundaries. */
-.input-sentence--cost {
-  text-align: center;
-  line-height: 1.9;
-  margin: 1rem 0 0.25rem;
-}
-
-.input-sentence .inline-input {
-  display: inline-block;
-  vertical-align: baseline;
-}
-
-.input-sentence input[type="number"] {
-  width: 88px;
-  padding: 0.4rem 0.5rem;
-  font-size: 1.35rem;
-  font-weight: 600;
-  text-align: center;
-  border: 2px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-card-bg);
-  color: var(--color-accent);
-  transition: border-color 0.15s, background 0.3s;
-  /* Hide spinner on Firefox; let Chrome/Safari show them subtly */
-  -moz-appearance: textfield;
-}
-.input-sentence input[type="number"]::-webkit-outer-spin-button,
-.input-sentence input[type="number"]::-webkit-inner-spin-button {
-  opacity: 0.6;
-}
-
-.input-sentence input[type="number"]:focus {
-  outline: none;
-  border-color: var(--color-accent);
-}
-
-/* Cost visualization container */
-.cost-chart {
-  margin: 2rem 0;
-  padding: 1.5rem;
-  background: var(--color-card-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-}
-
 /* Results panel */
 .results-panel {
   display: grid;
@@ -840,6 +785,61 @@ pre:hover .code-copy-btn {
 
 .btn-secondary:hover {
   background: var(--color-border);
+}
+
+/* Citation card */
+.citation {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.citation-title {
+  display: block;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-text);
+  margin-bottom: 0.4rem;
+}
+
+.citation-title:hover {
+  color: var(--color-link);
+}
+
+.citation-authors,
+.citation-source {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.citation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.citation-actions button {
+  padding: 0.4rem 0.8rem;
+  font: 500 0.8125rem var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-sidebar);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.citation-actions button:hover {
+  background: var(--color-border);
+}
+
+@media (hover: none) {
+  .citation-actions button {
+    min-height: 44px;
+  }
 }
 
 /* Feature grid */
@@ -1224,27 +1224,6 @@ pre:hover .code-copy-btn {
     max-width: 100%;
   }
 
-  .input-sentence {
-    font-size: 1rem;
-    line-height: 2.1;
-  }
-
-  /* Mobile-friendly touch target: ≥44px tall, but kept tight on width
-     so the sentence flows naturally on narrow viewports without stacking. */
-  .input-sentence input[type="number"] {
-    font-size: 1.05rem;
-    padding: 0.5rem 0.35rem;
-    min-height: 44px;
-  }
-
-  .cost-section {
-    grid-template-columns: 1fr !important;
-  }
-
-  .quick-stats {
-    grid-template-columns: 1fr !important;
-  }
-
   .feature-grid {
     grid-template-columns: 1fr;
   }
@@ -1256,21 +1235,6 @@ pre:hover .code-copy-btn {
 @media (max-width: 480px) {
   .main {
     padding: 1.25rem 1.25rem;
-  }
-
-  /* Phone: tighter sentence so both phrases fit cleanly without orphaning.
-     Font drops to 0.9rem and inputs to ~54px so the longer second phrase fits in a 320-375 viewport. */
-  .input-sentence {
-    font-size: 0.9rem !important;
-    line-height: 2 !important;
-  }
-
-  .input-sentence input[type="number"] {
-    font-size: 0.95rem !important;
-    width: 54px !important;
-    min-width: 0;
-    padding: 0.4rem 0.25rem !important;
-    min-height: 40px !important;
   }
 
   pre {
