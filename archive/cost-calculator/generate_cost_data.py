@@ -9,7 +9,7 @@ import sys
 import os
 
 # Add src to path to import usortm
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src'))
 
 from usortm.costs.cost_functions import (
     usortm_synthesis_cost,

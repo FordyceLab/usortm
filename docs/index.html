@@ -73,47 +73,6 @@
   <!-- Code copy button functionality -->
   <script src="code-copy.js"></script>
   <style>
-    /* Cost section layout: plot left, hero/stats right, timeline below full-width */
-    .cost-section {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-areas:
-        "plot stack"
-        "timeline timeline";
-      gap: 1.5rem 2rem;
-      margin: 2rem 0;
-      align-items: start;
-    }
-    .cost-chart-container { grid-area: plot; }
-    .effort-stack { grid-area: stack; }
-    .cost-section > .dynamic-timeline { grid-area: timeline; }
-    
-    .cost-chart-container {
-      background: var(--color-card-bg);
-      border: 1px solid var(--color-border);
-      border-radius: 16px;
-      padding: 1rem;
-      min-height: 420px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-      align-self: start;
-    }
-
-    /* Strip Plot's tick marks; dash the horizontal grid */
-    #cost-plot svg g[aria-label$="-axis tick"] line { display: none; }
-    #cost-plot svg g[aria-label$="-grid"] line { stroke-dasharray: 3 3; }
-    #cost-plot svg { font-variant-numeric: tabular-nums; }
-    
-    .effort-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-    
-    .quick-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.75rem;
-    }
     
     .stat-box {
       background: var(--color-card-bg);
@@ -137,322 +96,13 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .stat-box .subvalue {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Make primary metrics (savings and plates) bigger */
+    /* Make primary metrics bigger */
     .stat-box.primary .value {
       font-size: 2rem;
       font-weight: 800;
     }
 
     .stat-box .value.accent { color: var(--color-accent); }
-    .stat-box .value.success { color: var(--color-success); }
-    .stat-box .value.muted { color: var(--color-text-muted); }
-    
-    .stat-box .subvalue {
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
-      margin-top: 0.25rem;
-    }
-
-    /* Primary cost comparison box */
-    .cost-comparison-primary {
-      background: var(--color-card-bg);
-      border: 1px solid var(--color-border);
-      border-radius: 8px;
-      padding: 1.5rem;
-      text-align: center;
-      margin-bottom: 0.75rem;
-    }
-
-    .cost-comparison-primary .label {
-      font-size: 0.7rem;
-      color: var(--color-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 1rem;
-    }
-
-    .cost-comparison-large {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 2rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .cost-item-large {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    .cost-value-large {
-      font-size: 2.5rem;
-      font-weight: 800;
-      line-height: 1;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .cost-value-large.usortm {
-      color: var(--color-accent);
-    }
-
-    .cost-value-large.traditional {
-      color: var(--color-text-muted);
-    }
-
-    /* Hero uSort-M value — the answer to "what will it cost?" */
-    .cost-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      margin-bottom: 1rem;
-    }
-
-    /* Branch chart connecting uSort-M hero to its cost comparisons
-       Layout: trunk (vertical) → optional beam (substitution) → leaves (cost labels) */
-    .cost-tree {
-      position: relative;
-      margin-top: -0.25rem;
-      margin-bottom: 1rem;
-      padding-top: 18px;
-    }
-
-    .cost-tree-trunk {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: 1.5px;
-      background: var(--color-text-muted);
-      opacity: 0.55;
-    }
-
-    /* Substitution mode: short trunk + horizontal beam with two drops */
-    .cost-tree.show-sdm .cost-tree-trunk { height: 9px; }
-    .cost-tree.show-sdm .cost-tree-beam {
-      display: block;
-      position: absolute;
-      top: 9px;
-      left: 25%;
-      right: 25%;
-      height: 8px;
-      border-top: 1.5px solid var(--color-text-muted);
-      border-left: 1.5px solid var(--color-text-muted);
-      border-right: 1.5px solid var(--color-text-muted);
-      opacity: 0.55;
-    }
-
-    /* Full-gene mode: single trunk reaches all the way to the leaf */
-    .cost-tree:not(.show-sdm) .cost-tree-trunk { height: 18px; }
-    .cost-tree-beam { display: none; }
-
-    /* Leaves grid: one column (full-gene) or two columns (substitution) */
-    .cost-tree-leaves {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.6rem;
-      justify-items: center;
-    }
-    .cost-tree.show-sdm .cost-tree-leaves {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    /* Each leaf is a pill anchored to its branch endpoint via the colored dot */
-    .cost-leaf {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-      padding: 0.55rem 0.9rem 0.6rem;
-      background: var(--color-sidebar);
-      border: 1px solid var(--color-border);
-      border-radius: 10px;
-      line-height: 1.15;
-      min-width: 110px;
-    }
-
-    .cost-leaf::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-top: -0.5rem;
-      margin-bottom: 0.2rem;
-      box-shadow: 0 0 0 3px var(--color-sidebar);
-    }
-
-    .cost-leaf--sdm::before { background: #f59e0b; }
-    .cost-leaf--direct::before { background: #6b7280; }
-    [data-theme="dark"] .cost-leaf--direct::before { background: #9ca3af; }
-
-    .cost-leaf-name {
-      font-size: 0.66rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--color-text-muted);
-    }
-
-    .cost-leaf-value {
-      font-size: 1.05rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--color-text);
-    }
-
-    /* Hide SDM leaf in full-gene mode */
-    .cost-tree:not(.show-sdm) .sdm-only {
-      display: none;
-    }
-
-    .cost-label-large {
-      font-size: 0.9rem;
-      color: var(--color-text-muted);
-      /* text-transform: uppercase; */
-      letter-spacing: 0.05em;
-      font-weight: 600;
-    }
-
-    /* Style uSort-M label with blue badge */
-    .cost-item-large:first-child .cost-label-large {
-      background: var(--color-accent-light);
-      color: var(--color-accent);
-      padding: 0.25rem 0.75rem;
-      border-radius: 4px;
-    }
-
-    .cost-divider {
-      font-size: 0.9rem;
-      color: var(--color-text-muted);
-      font-weight: 600;
-      padding: 0 0.5rem;
-    }
-
-    .savings-row {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .savings-badge {
-      display: inline-block;
-      background: var(--color-success);
-      color: white;
-      padding: 0.5rem 1.25rem;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 800;
-      box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);
-      border: 2px solid var(--color-success-dark);
-    }
-
-    /* Compact secondary savings badge — used when both SDM and Direct comparisons are shown */
-    .savings-badge--sm {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0.35rem 0.85rem;
-      box-shadow: 0 1px 2px rgba(5, 150, 105, 0.2);
-      border-width: 1.5px;
-    }
-
-    [data-theme="dark"] .savings-badge {
-      background: var(--color-success);
-      color: var(--color-success-dark);
-      box-shadow: 0 2px 4px rgba(52, 211, 153, 0.3);
-      border: 2px solid var(--color-success-light);
-    }
-
-    /* Library design context */
-    .library-context {
-      margin-top: 1rem;
-      padding: 1rem;
-      background: var(--color-card-bg);
-      border: 1px solid var(--color-border);
-      border-radius: 6px;
-      font-size: 0.8rem;
-    }
-
-    .context-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-      color: var(--color-text);
-    }
-
-    .context-toggle-hint {
-      font-size: 0.7rem;
-      color: var(--color-text-muted);
-      font-style: italic;
-    }
-
-    .context-options {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .context-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-      padding: 0.625rem;
-      background: var(--color-sidebar);
-      border: 1px solid var(--color-border);
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .context-option:hover {
-      border-color: var(--color-accent);
-    }
-
-    .context-option input[type="radio"] {
-      margin-top: 0.125rem;
-      cursor: pointer;
-    }
-
-    .option-content {
-      flex: 1;
-    }
-
-    .option-title {
-      font-weight: 600;
-      color: var(--color-text);
-      margin-bottom: 0.125rem;
-    }
-
-    .option-description {
-      font-size: 0.7rem;
-      color: var(--color-text-muted);
-      line-height: 1.3;
-    }
-
-    .synthesis-info {
-      padding: 0.5rem;
-      background: var(--color-bg);
-      border-radius: 4px;
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
-    }
-
-    .synthesis-info strong {
-      color: var(--color-text);
-    }
-
-    #synthesis-method {
-      color: var(--color-accent);
-      font-weight: 600;
-    }
 
     /* Library type pill toggle */
     .library-type-toggle {
@@ -497,7 +147,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
 
-    /* Plot simulation parameters — small chips matching the design language */
+    /* Simulation parameters — small chips matching the design language */
     .plot-parameters {
       margin-top: 0.85rem;
       display: flex;
@@ -534,42 +184,6 @@
       font-variant-numeric: tabular-nums;
       color: var(--color-text);
       font-variant-numeric: tabular-nums;
-    }
-
-    .cost-comparison {
-      display: flex;
-      justify-content: space-around;
-      gap: 1rem;
-      margin-top: 0.5rem;
-    }
-
-    .cost-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.15rem;
-    }
-
-    .cost-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .cost-value.accent {
-      color: var(--color-accent);
-    }
-
-    .cost-value.muted {
-      color: var(--color-text-muted);
-    }
-
-    .cost-label {
-      font-size: 0.65rem;
-      color: var(--color-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 500;
     }
 
     /* Dynamic timeline */
@@ -625,7 +239,7 @@
       color: var(--color-link);
     }
 
-    /* Contingency chips (e.g., sequencing in-house vs. service) — same DNA as cost pills, smaller */
+    /* Contingency chips (e.g., sequencing in-house vs. service) — smaller pills */
     .contingency-chips {
       display: flex;
       flex-wrap: wrap;
@@ -684,32 +298,16 @@
       color: var(--color-text-light);
     }
     
-    /* "What will it cost?" heading — generous vertical rhythm on desktop,
-       tight on mobile so users don't face a wall of whitespace. */
-    .cost-title {
+    /* Timeline estimator heading: generous spacing on desktop, tight on mobile */
+    .timeline-title {
       text-align: center;
       margin-top: 6rem;
     }
 
-    /* Stack single-column once two columns would crowd the plot/hero
-       (substitution mode adds an extra leaf + savings row, so we lift the threshold) */
     @media (max-width: 1240px) {
-      .cost-section {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-          "plot"
-          "stack"
-          "timeline";
-        gap: 1.25rem;
-        margin: 1.25rem 0;
-      }
-      .quick-stats {
-        grid-template-columns: 1fr 1fr;
-      }
-      .cost-title {
+      .timeline-title {
         margin-top: 2.5rem;
       }
-      .cost-chart-container { min-height: 0; }
     }
 
     @media (max-width: 640px) {
@@ -727,20 +325,6 @@
         line-height: 1.55 !important;
       }
 
-      /* Tighten the hero box: smaller padding, smaller hero number */
-      .cost-comparison-primary { padding: 1rem; }
-      .cost-comparison-primary .label { margin-bottom: 0.6rem; }
-      .cost-value-large { font-size: 1.85rem; }
-      .cost-label-large { font-size: 0.78rem; }
-      .cost-hero { margin-bottom: 0.55rem; gap: 0.25rem; }
-      .cost-tree { margin-bottom: 0.75rem; padding-top: 14px; }
-      .cost-leaf-value { font-size: 0.9rem; }
-      .cost-leaf-name { font-size: 0.6rem; }
-
-      /* Savings badges shrink so two fit on one mobile line */
-      .savings-badge { font-size: 0.9rem; padding: 0.4rem 1rem; }
-      .savings-badge--sm { font-size: 0.7rem; padding: 0.3rem 0.7rem; border-width: 1px; }
-
       /* Compact quick stats */
       .stat-box { padding: 0.75rem; }
       .stat-box.primary .value { font-size: 1.5rem; }
@@ -756,10 +340,16 @@
 
       .contingency-chips { gap: 0.25rem; margin-top: 0.3rem; }
       .contingency-chip { font-size: 0.62rem; padding: 0.15rem 0.45rem 0.15rem 0.4rem; gap: 0.3rem; }
-
-      /* Plot container: lighter padding so it fits below the answer */
-      .cost-chart-container { padding: 1rem; }
     }
+
+    .timeline-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 720px;
+      margin: 0 auto 2rem;
+    }
+    .timeline-section .plot-parameters { margin-top: 0; }
   </style>
 </head>
 <body>
@@ -854,11 +444,11 @@
           </p>
         </section>
 
-        <!-- Cost Calculator Section -->
+        <!-- Timeline Estimator -->
         <section>
-          <h2 class="cost-title">What will it cost?</h2>
+          <h2 class="timeline-title">How long will it take?</h2>
 
-          <p class="input-sentence input-sentence--cost">My gene is&nbsp;<input type="number" id="seq-length" value="300" min="100" max="1500" step="50">&nbsp;bp in length and I want to&nbsp;parse&nbsp;<input type="number" id="library-size" value="500" min="50" max="5000" step="50">&nbsp;variants.</p>
+          <p class="input-sentence input-sentence--centered">My gene is&nbsp;<input type="number" id="seq-length" value="300" min="100" max="1500" step="50">&nbsp;bp in length and I want to&nbsp;parse&nbsp;<input type="number" id="library-size" value="500" min="50" max="5000" step="50">&nbsp;variants.</p>
 
           <!-- Library Type Toggle -->
           <div class="library-type-toggle">
@@ -866,72 +456,24 @@
             <button class="toggle-btn" data-type="substitution">Substitution</button>
           </div>
 
-          <!-- Synthesis Strategy Assumptions -->
-          <p class="synthesis-footnote" style="margin-top: 0; margin-bottom: 2rem; padding: 0.25rem 0.75rem; background: transparent; font-size: 0.75rem; line-height: 1.5; color: var(--color-text-light); opacity: 0.85; text-align: center;">
+          <!-- Synthesis assumption -->
+          <p class="synthesis-footnote" style="margin-top: 0; margin-bottom: 1.25rem; padding: 0.25rem 0.75rem; background: transparent; font-size: 0.75rem; line-height: 1.5; color: var(--color-text-light); opacity: 0.85; text-align: center;">
             <span style="display: block; margin-top: 0;">
-              <strong>uSort-M:</strong> <span id="usortm-assumption">0-300 bp uses IDT oPools or Twist Oligo Pools; &gt;300 bp uses 30 bp substitution library cloned into full-length gene</span>.<br>
-              <strong><span id="comparison-method-label">Direct Synthesis</span>:</strong> <span id="traditional-assumption">Direct gene fragment synthesis (Twist Gene Fragments, IDT eBlocks)</span>.
+              <strong>uSort-M:</strong> <span id="usortm-assumption">0-300 bp uses IDT oPools or Twist Oligo Pools; &gt;300 bp uses 30 bp substitution library cloned into full-length gene</span>.
             </span>
           </p>
 
-          <!-- Two-column layout: plot left, timeline right -->
-          <div class="cost-section">
-            <!-- Left: Cost Plot -->
-            <div class="cost-chart-container">
-              <div id="cost-plot"></div>
-              <!-- Simulation Parameters -->
-              <div class="plot-parameters">
-                <span class="param"><span class="param-label">Fold sampling:</span> <span class="param-value" id="param-fold-sampling">4×</span></span>
-                <span class="param"><span class="param-label">Library skew:</span> <span class="param-value" id="param-skew">4× (Q90/Q10)</span></span>
-                <span class="param"><span class="param-label">Growth rate:</span> <span class="param-value" id="param-growth">67%</span></span>
-                <span class="param"><span class="param-label">PCR failure:</span> <span class="param-value" id="param-pcr-fail">3%</span></span>
-              </div>
-
+          <div class="timeline-section">
+            <div class="stat-box primary">
+              <div class="label">Total Time</div>
+              <div class="value accent"><span id="total-days">6</span> <span style="font-size: 0.5em; color: var(--color-text-muted); font-weight: 400;">days</span></div>
             </div>
-            
-            <!-- Right: Hero comparison + quick stats -->
-            <div class="effort-stack">
-              <!-- Direct cost comparison at top -->
-              <div class="stat-box cost-comparison-primary">
-                <div class="label">Total Cost Comparison</div>
-                <div class="cost-hero">
-                  <span class="cost-value-large usortm" id="total-cost-usortm-large">$3,090</span>
-                  <span class="cost-label-large">uSort-M</span>
-                </div>
-                <div class="cost-tree" id="cost-tree">
-                  <span class="cost-tree-trunk"></span>
-                  <span class="cost-tree-beam"></span>
-                  <div class="cost-tree-leaves">
-                    <div class="cost-leaf cost-leaf--sdm sdm-only">
-                      <span class="cost-leaf-name">SDM</span>
-                      <span class="cost-leaf-value" id="total-cost-sdm-large">$0</span>
-                    </div>
-                    <div class="cost-leaf cost-leaf--direct">
-                      <span class="cost-leaf-name">Direct Synthesis</span>
-                      <span class="cost-leaf-value" id="total-cost-trad-large">$24,050</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="savings-row" id="savings-row">
-                  <div class="savings-badge" id="savings-badge">7.8× savings</div>
-                </div>
-              </div>
-
-              <!-- Quick stats - 2 boxes in 1 row -->
-              <div class="quick-stats">
-                <div class="stat-box primary">
-                  <div class="label">Total Time</div>
-                  <div class="value accent"><span id="total-days">6</span> <span style="font-size: 0.5em; color: var(--color-text-muted); font-weight: 400;">days</span></div>
-                </div>
-                <div class="stat-box">
-                  <div class="label">Cost per Variant</div>
-                  <div class="value accent" id="cost-per-variant-usortm">$6.18</div>
-                  <div class="subvalue" id="cost-per-variant-comparison">vs $48.10 direct</div>
-                </div>
-              </div>
+            <div class="plot-parameters">
+              <span class="param"><span class="param-label">Fold sampling:</span> <span class="param-value" id="param-fold-sampling">8.5×</span></span>
+              <span class="param"><span class="param-label">Library skew:</span> <span class="param-value" id="param-skew">4× (Q90/Q10)</span></span>
+              <span class="param"><span class="param-label">Growth rate:</span> <span class="param-value" id="param-growth">67%</span></span>
+              <span class="param"><span class="param-label">PCR failure:</span> <span class="param-value" id="param-pcr-fail">3%</span></span>
             </div>
-
-            <!-- Dynamic Timeline spans full width below the plot + hero row -->
             <div class="dynamic-timeline">
               <div class="timeline-header">Estimated Timeline</div>
               <div id="timeline-steps">
@@ -981,391 +523,51 @@ usortm plan variants.csv --output my_project/</code></pre>
     </main>
   </div>
 
-  <!-- Observable Runtime for Interactive Plots -->
+  <!-- Timeline estimator -->
   <script type="module">
-// Cost plot that uses Python-generated data
-// This ensures perfect consistency with the usortm package
-
-import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
-
-// Single source of truth for chart series colors + labels.
-// Per-series colors stay constant across themes; chrome (axes/grid/pill bg) adapts.
-const SERIES_META = {
-  usortm:      { color: "#2563eb", darkColor: "#60a5fa", label: "uSort-M",          shortLabel: "uSort-M" },
-  traditional: { color: "#6b7280", darkColor: "#9ca3af", label: "Direct Synthesis", shortLabel: "Direct"  },
-  sdm:         { color: "#f59e0b", darkColor: "#fbbf24", label: "SDM",              shortLabel: "SDM"     },
+// Fold-sampling needed for 90% coverage, simulated with usortm.simulate.sortm.find_fold_sampling.
+// Oligo pools (<=350 bp, and the short inserts of substitution libraries) are more skewed
+// than gene pools (>350 bp).
+const SAMPLING = {
+  oligoPool: { foldSampling: 8.5, skew: 4 },
+  genePool:  { foldSampling: 6,   skew: 1.5 },
 };
-
-function getChartTheme() {
-  const dark = document.documentElement.getAttribute("data-theme") === "dark";
-  return {
-    dark,
-    grid:    dark ? "#1f1f1f" : "#ececec",
-    axis:    dark ? "#a3a3a3" : "#737373",
-    rule:    dark ? "#3f3f46" : "#d1d5db",
-    pillBg:  dark ? "#171717" : "#ffffff",
-    pillText:dark ? "#f5f5f5" : "#111111",
-    usortm:      dark ? SERIES_META.usortm.darkColor      : SERIES_META.usortm.color,
-    traditional: dark ? SERIES_META.traditional.darkColor : SERIES_META.traditional.color,
-    sdm:         dark ? SERIES_META.sdm.darkColor         : SERIES_META.sdm.color,
-  };
-}
-
-// Compact currency formatter for the small endpoint pills.
-function formatPillCost(cost) {
-  if (cost >= 10000) return `$${(cost / 1000).toFixed(0)}k`;
-  if (cost >= 1000)  return `$${(cost / 1000).toFixed(1)}k`;
-  return `$${Math.round(cost)}`;
-}
-
-// Cache for loaded cost curves
-const costDataCache = {};
-
-// Load cost data from Python-generated JSON files
-async function loadCostData(seqLength) {
-  // Find nearest available sequence length (100-1500 bp in 50 bp steps)
-  const available = Array.from({length: 29}, (_, i) => 100 + i * 50);
-  const nearest = available.reduce((prev, curr) =>
-    Math.abs(curr - seqLength) < Math.abs(prev - seqLength) ? curr : prev
-  );
-
-  if (!costDataCache[nearest]) {
-    const response = await fetch(`cost_data/cost_curve_${nearest}bp.json`);
-    costDataCache[nearest] = await response.json();
-  }
-
-  return costDataCache[nearest];
-}
-
-// Interpolate cost for a specific library size
-function interpolateCost(data, libSize) {
-  // Find surrounding data points
-  const before = data.filter(d => d.library_size <= libSize).pop();
-  const after = data.find(d => d.library_size >= libSize);
-
-  if (!before) return after;
-  if (!after) return before;
-  if (before.library_size === libSize) return before;
-
-  // Linear interpolation
-  const ratio = (libSize - before.library_size) / (after.library_size - before.library_size);
-  const lerp = (a, b) => a + ratio * (b - a);
-
-  return {
-    library_size: libSize,
-    usortm_cost: lerp(before.usortm_cost, after.usortm_cost),
-    substitution_cost: lerp(before.substitution_cost, after.substitution_cost),
-    traditional_cost: lerp(before.traditional_cost, after.traditional_cost),
-    traditional_min: lerp(before.traditional_min, after.traditional_min),
-    traditional_max: lerp(before.traditional_max, after.traditional_max),
-    sdm_cost: lerp(before.sdm_cost, after.sdm_cost),
-    sdm_cost_max: lerp(before.sdm_cost_max, after.sdm_cost_max),
-  };
-}
-
-async function updatePlot(seqLen, currentLib) {
-  const costData = await loadCostData(seqLen);
-  const currentCosts = interpolateCost(costData, currentLib);
-  const libraryType = getLibraryType();
-  const isSubstitution = libraryType === 'substitution';
-  const theme = getChartTheme();
-
-  // Extend data range if needed
-  const maxLib = Math.max(Math.max(...costData.map(d => d.library_size)), currentLib * 1.2);
-
-  const container = document.getElementById("cost-plot");
-  const containerWidth = container.parentElement.clientWidth - 40;
-  const plotWidth = Math.max(300, containerWidth);
-  // Taller aspect ratio so the chart fills more of the chip vertically
-  const plotHeight = Math.max(320, Math.min(500, plotWidth * 0.85));
-
-  // Build plot data — substitution mode uses substitution_cost for uSort-M; SDM line only in substitution mode
-  const plotData = [];
-  costData.forEach(d => {
-    plotData.push({library: d.library_size, cost: isSubstitution ? d.substitution_cost : d.usortm_cost, method: "uSort-M"});
-    plotData.push({library: d.library_size, cost: d.traditional_cost, method: "Direct Synthesis"});
-    plotData.push({library: d.library_size, costMin: d.traditional_min, costMax: d.traditional_max, method: "TradRange"});
-    if (isSubstitution) {
-      plotData.push({library: d.library_size, cost: d.sdm_cost, method: "SDM"});
-      plotData.push({library: d.library_size, costMin: d.sdm_cost, costMax: d.sdm_cost_max, method: "SDMRange"});
-    }
-  });
-
-  // In substitution mode, uSort-M uses substitution_cost; primary comparison is SDM, secondary is Direct
-  const usortmCost = isSubstitution ? currentCosts.substitution_cost : currentCosts.usortm_cost;
-
-  // Y-domain: floor at 0 (cost can't be negative), 12% headroom over the highest LINE value (ignore
-  // range-band ceilings — they'd waste ~30% of the plot's vertical space below the actual data).
-  const maxLineCost = Math.max(
-    ...costData.flatMap(d => [
-      d.usortm_cost ?? 0, d.substitution_cost ?? 0,
-      d.traditional_cost ?? 0, d.sdm_cost ?? 0,
-    ])
-  );
-  const yDomain = [0, maxLineCost * 1.12];
-
-  const plot = Plot.plot({
-    width: plotWidth,
-    height: plotHeight,
-    marginLeft: 52,
-    marginBottom: 32,
-    marginRight: 82,
-    marginTop: 16,
-    style: {
-      background: "transparent",
-      color: theme.axis,
-      fontSize: "13px",
-    },
-    x: {
-      label: null,
-      line: false,
-      tickFormat: d => d >= 1000 ? `${d/1000}k` : d,
-      // Scale tick count with plot width so labels don't crowd on narrow viewports
-      ticks: plotWidth < 360 ? 4 : plotWidth < 500 ? 5 : 6,
-      domain: [0, maxLib],
-    },
-    y: {
-      label: null,
-      line: false,
-      grid: true,
-      nice: true,
-      domain: yDomain,
-      ticks: 6,
-      tickFormat: d => d >= 1000 ? `$${(d/1000).toFixed(0)}k` : `$${d}`,
-    },
-    marks: [
-      // Direct Synthesis range + line — secondary in substitution mode
-      Plot.areaY(plotData.filter(d => d.method === "TradRange"), {
-        x: "library", y1: "costMin", y2: "costMax",
-        fill: theme.traditional, fillOpacity: isSubstitution ? 0.08 : 0.18,
-      }),
-      Plot.line(plotData.filter(d => d.method === "Direct Synthesis"), {
-        x: "library", y: "cost", curve: "monotone-x",
-        stroke: theme.traditional,
-        strokeWidth: isSubstitution ? 1.5 : 2.5,
-        strokeOpacity: isSubstitution ? 0.4 : 1.0,
-      }),
-      // SDM range + line — only in substitution mode
-      ...(isSubstitution ? [
-        Plot.areaY(plotData.filter(d => d.method === "SDMRange"), {
-          x: "library", y1: "costMin", y2: "costMax",
-          fill: theme.sdm, fillOpacity: 0.18,
-        }),
-        Plot.line(plotData.filter(d => d.method === "SDM"), {
-          x: "library", y: "cost", curve: "monotone-x",
-          stroke: theme.sdm, strokeWidth: 2.5,
-        }),
-      ] : []),
-      // uSort-M line
-      Plot.line(plotData.filter(d => d.method === "uSort-M"), {
-        x: "library", y: "cost", curve: "monotone-x",
-        stroke: theme.usortm, strokeWidth: 2.5,
-      }),
-      // "You are here" vertical at the slider position
-      Plot.ruleX([currentLib], { stroke: theme.rule, strokeDasharray: "4,4" }),
-    ],
-  });
-
-  // Tint horizontal grid lines per theme (CSS attr selector handles the dashing)
-  plot.querySelectorAll('g[aria-label$="-grid"] line').forEach(line => {
-    line.setAttribute("stroke", theme.grid);
-  });
-
-  // ─── Endpoint pills at the slider position ───────────────────────────────
-  // Build endpoints list with the value each visible line carries at currentLib.
-  const endpoints = [
-    { key: "usortm",      value: usortmCost,                       color: theme.usortm,      dim: false },
-    { key: "traditional", value: currentCosts.traditional_cost,    color: theme.traditional, dim: isSubstitution },
-  ];
-  if (isSubstitution) {
-    endpoints.push({ key: "sdm", value: currentCosts.sdm_cost, color: theme.sdm, dim: false });
-  }
-
-  const xScale = plot.scale("x");
-  const yScale = plot.scale("y");
-  const applyX = v => xScale.apply ? xScale.apply(v) : xScale.range[0] + (v - xScale.domain[0]) / (xScale.domain[1] - xScale.domain[0]) * (xScale.range[1] - xScale.range[0]);
-  const applyY = v => yScale.apply ? yScale.apply(v) : yScale.range[0] + (v - yScale.domain[0]) / (yScale.domain[1] - yScale.domain[0]) * (yScale.range[1] - yScale.range[0]);
-
-  const LABEL_W = 62, LABEL_H = 24, LABEL_GAP = 4;
-  const cx = applyX(currentLib);
-
-  // Resolve pixel positions, sort ascending by y, then push each pill down until clear of the previous.
-  const positioned = endpoints
-    .map(ep => ({ ...ep, x: cx, y: applyY(ep.value) }))
-    .sort((a, b) => a.y - b.y);
-
-  let prev = -Infinity;
-  for (const ep of positioned) {
-    ep.labelY = Math.max(ep.y, prev + LABEL_H + LABEL_GAP);
-    ep.shifted = Math.abs(ep.labelY - ep.y) > 0.5;
-    prev = ep.labelY;
-  }
-
-  const ns = "http://www.w3.org/2000/svg";
-  const labelLeft = cx + 10; // pill sits just right of the slider rule
-
-  for (const ep of positioned) {
-    const g = document.createElementNS(ns, "g");
-    if (ep.dim) g.setAttribute("opacity", "0.45");
-
-    // Leader line only when the pill had to shift to avoid collision
-    if (ep.shifted) {
-      const leader = document.createElementNS(ns, "line");
-      leader.setAttribute("x1", ep.x + 5);
-      leader.setAttribute("y1", ep.y);
-      leader.setAttribute("x2", labelLeft);
-      leader.setAttribute("y2", ep.labelY);
-      leader.setAttribute("stroke", ep.color);
-      leader.setAttribute("stroke-width", "1.25");
-      leader.setAttribute("opacity", "0.55");
-      g.appendChild(leader);
-    }
-
-    // Donut dot: fill = series color, stroke = pill bg (punches a hole through line crossings)
-    const dot = document.createElementNS(ns, "circle");
-    dot.setAttribute("cx", ep.x);
-    dot.setAttribute("cy", ep.y);
-    dot.setAttribute("r", "5");
-    dot.setAttribute("fill", ep.color);
-    dot.setAttribute("stroke", theme.pillBg);
-    dot.setAttribute("stroke-width", "2");
-    g.appendChild(dot);
-
-    // Pill: bg fill, series-colored border
-    const rect = document.createElementNS(ns, "rect");
-    rect.setAttribute("x", labelLeft);
-    rect.setAttribute("y", ep.labelY - LABEL_H / 2);
-    rect.setAttribute("width", LABEL_W);
-    rect.setAttribute("height", LABEL_H);
-    rect.setAttribute("rx", "11");
-    rect.setAttribute("ry", "11");
-    rect.setAttribute("fill", theme.pillBg);
-    rect.setAttribute("stroke", ep.color);
-    rect.setAttribute("stroke-width", "1.25");
-    g.appendChild(rect);
-
-    // Value text
-    const text = document.createElementNS(ns, "text");
-    text.setAttribute("x", labelLeft + LABEL_W / 2);
-    text.setAttribute("y", ep.labelY);
-    text.setAttribute("text-anchor", "middle");
-    text.setAttribute("dominant-baseline", "central");
-    text.setAttribute("fill", theme.pillText);
-    text.setAttribute("font-size", "13");
-    text.setAttribute("font-weight", "600");
-    text.style.fontVariantNumeric = "tabular-nums";
-    text.textContent = formatPillCost(ep.value);
-    g.appendChild(text);
-
-    plot.appendChild(g);
-  }
-  // ─────────────────────────────────────────────────────────────────────────
-
-  container.innerHTML = "";
-  container.appendChild(plot);
-
-  // Simulation parameters — use substitution fold/skew in substitution mode
-  const foldSampling = isSubstitution
-    ? (costData[0]?.substitution_fold_sampling ?? 8.5)
-    : (costData[0]?.fold_sampling ?? 4);
-  const skew = isSubstitution
-    ? (costData[0]?.substitution_skew ?? 4)
-    : (costData[0]?.skew ?? 4);
-
-  return { ...currentCosts, fold_sampling: foldSampling, skew, usortm_display_cost: usortmCost };
-}
 
 function getLibraryType() {
   const btn = document.querySelector('.toggle-btn.active');
   return btn ? btn.dataset.type : 'full-gene';
 }
 
-async function updateUI() {
+function updateUI() {
   const libSize = parseInt(document.getElementById("library-size").value) || 500;
   const seqLen = parseInt(document.getElementById("seq-length").value) || 300;
 
-  const costs = await updatePlot(seqLen, libSize);
+  const isSubstitution = getLibraryType() === 'substitution';
+  const { foldSampling, skew } = isSubstitution || seqLen <= 350 ? SAMPLING.oligoPool : SAMPLING.genePool;
 
-  const libraryType = getLibraryType();
-  const isSubstitution = libraryType === 'substitution';
+  document.getElementById("param-fold-sampling").textContent = `${foldSampling}×`;
+  document.getElementById("param-skew").textContent = `${skew}× (Q90/Q10)`;
 
-  const formatCost = (cost) => cost >= 1000 ? `$${(cost / 1000).toFixed(1)}k` : `$${Math.round(cost).toLocaleString()}`;
-
-  // Use the mode-appropriate uSort-M cost (substitution_cost in substitution mode)
-  const usortmDisplayCost = costs.usortm_display_cost ?? costs.usortm_cost;
-
-  // Always populate uSort-M and Direct Synthesis. SDM only meaningful in substitution mode.
-  document.getElementById("total-cost-usortm-large").textContent = formatCost(usortmDisplayCost);
-  document.getElementById("total-cost-trad-large").textContent = formatCost(costs.traditional_cost);
-
-  const treeEl = document.getElementById("cost-tree");
-  const savingsRow = document.getElementById("savings-row");
-  if (isSubstitution) {
-    document.getElementById("total-cost-sdm-large").textContent = formatCost(costs.sdm_cost);
-    treeEl.classList.add("show-sdm");
-    const savingsVsSdm = costs.sdm_cost / usortmDisplayCost;
-    const savingsVsDirect = costs.traditional_cost / usortmDisplayCost;
-    savingsRow.innerHTML = `
-      <div class="savings-badge savings-badge--sm">${savingsVsSdm.toFixed(1)}× cheaper than SDM</div>
-      <div class="savings-badge savings-badge--sm">${savingsVsDirect.toFixed(1)}× cheaper than Direct Synthesis</div>
-    `;
-  } else {
-    treeEl.classList.remove("show-sdm");
-    const savings = costs.traditional_cost / usortmDisplayCost;
-    savingsRow.innerHTML = `<div class="savings-badge">${savings.toFixed(1)}× savings</div>`;
-  }
-
-  // Update cost per variant
-  const cpvUsortm = usortmDisplayCost / libSize;
-  const cpvTrad = costs.traditional_cost / libSize;
-  document.getElementById("cost-per-variant-usortm").textContent = `$${cpvUsortm.toFixed(2)}`;
-  if (isSubstitution) {
-    const cpvSdm = costs.sdm_cost / libSize;
-    document.getElementById("cost-per-variant-comparison").textContent =
-      `vs $${cpvSdm.toFixed(2)} SDM · $${cpvTrad.toFixed(2)} direct`;
-  } else {
-    document.getElementById("cost-per-variant-comparison").textContent = `vs $${cpvTrad.toFixed(2)} direct`;
-  }
-
-  // Update simulation parameter display
-  document.getElementById("param-fold-sampling").textContent = `${costs.fold_sampling}×`;
-  document.getElementById("param-skew").textContent = `${costs.skew}× (Q90/Q10)`;
-
-  // Calculate plates for timeline using the simulated fold-sampling
-  const foldSampling = costs.fold_sampling ?? 4;
-  const wells = libSize * foldSampling;
-  const plates = Math.max(1, Math.ceil(wells / 384));
-
-  // Calculate and update total days from timeline
-  const totalDays = updateTimeline(plates, libSize, seqLen, foldSampling);
-  document.getElementById("total-days").textContent = totalDays;
+  const plates = Math.max(1, Math.ceil(libSize * foldSampling / 384));
+  document.getElementById("total-days").textContent = updateTimeline(plates, libSize, seqLen, foldSampling);
 
   updateFootnoteAssumptions(seqLen);
-
-  resizeInputs();
 }
-
 
 function updateFootnoteAssumptions(seqLen) {
   const usortmAssumption = document.getElementById("usortm-assumption");
-  const traditionalAssumption = document.getElementById("traditional-assumption");
   const libraryType = getLibraryType();
 
   // Update uSort-M assumption based on library type and length
-  const compLabel = document.getElementById("comparison-method-label");
 
   if (libraryType === 'substitution') {
     usortmAssumption.innerHTML = `pool of 30 bp tiles from <a href="library-design.html#library-size-skew">commercial vendor</a>, assembled into the full-length ${seqLen} bp ORF`;
-    compLabel.textContent = "SDM";
-    traditionalAssumption.innerHTML = `Site-directed mutagenesis per construct (Q5 SDM kit, IDT primers, NEB competent cells)`;
   } else {
     if (seqLen <= 350) {
       usortmAssumption.innerHTML = `pool of ${seqLen} bp oligos from <a href="library-design.html#library-size-skew">commercial vendor</a>`;
     } else {
       usortmAssumption.innerHTML = `pooled ${seqLen} bp gene synthesis via <a href="library-design.html#library-size-skew">Twist Gene Pools</a>`;
     }
-    compLabel.textContent = "Direct Synthesis";
-    traditionalAssumption.innerHTML = `Direct gene fragment synthesis from <a href="library-design.html#library-size-skew">commercial vendor</a>`;
   }
 }
 
@@ -1457,37 +659,9 @@ function updateTimeline(plates, libSize, seqLen, foldSampling) {
   return totalDaysRange;
 }
 
-function resizeInputs() {
-  // Width is now controlled entirely by CSS (per-breakpoint values).
-  // Clear any previously-set inline width so the CSS rule wins everywhere.
-  ["library-size", "seq-length"].forEach(id => {
-    const input = document.getElementById(id);
-    if (input) input.style.width = '';
-  });
-}
-
 // Event listeners
 document.getElementById("library-size").addEventListener("input", updateUI);
 document.getElementById("seq-length").addEventListener("input", updateUI);
-
-// Re-render on theme toggle (toggleTheme dispatches this from the non-module script)
-document.addEventListener("themechange", updateUI);
-
-// Re-render on container resize (debounced) — avoids running updateUI on every pixel of a window drag
-{
-  const target = document.getElementById("cost-plot")?.parentElement;
-  if (target && typeof ResizeObserver !== "undefined") {
-    let timer = null;
-    const ro = new ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(updateUI, 100);
-    });
-    ro.observe(target);
-  } else {
-    // Fallback for older browsers
-    window.addEventListener("resize", updateUI);
-  }
-}
 
 // Library type toggle
 document.querySelectorAll('.toggle-btn').forEach(btn => {

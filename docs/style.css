@@ -89,8 +89,7 @@ html, body {
 pre,
 .callout,
 .feature-card,
-.result-card,
-.cost-chart {
+.result-card {
   transition: background-color 0.2s ease-in-out,
               color 0.2s ease-in-out,
               border-color 0.2s ease-in-out,
@@ -508,10 +507,10 @@ a:hover {
   margin: 2rem 0;
 }
 
-/* "What will it cost?" sentence — uses &nbsp; to bind each input
+/* Timeline estimator sentence — uses &nbsp; to bind each input
    to its surrounding word so values never orphan, while letting the rest wrap
    at natural word boundaries. */
-.input-sentence--cost {
+.input-sentence--centered {
   text-align: center;
   line-height: 1.9;
   margin: 1rem 0 0.25rem;
@@ -544,15 +543,6 @@ a:hover {
 .input-sentence input[type="number"]:focus {
   outline: none;
   border-color: var(--color-accent);
-}
-
-/* Cost visualization container */
-.cost-chart {
-  margin: 2rem 0;
-  padding: 1.5rem;
-  background: var(--color-card-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
 }
 
 /* Results panel */
@@ -1235,14 +1225,6 @@ pre:hover .code-copy-btn {
     font-size: 1.05rem;
     padding: 0.5rem 0.35rem;
     min-height: 44px;
-  }
-
-  .cost-section {
-    grid-template-columns: 1fr !important;
-  }
-
-  .quick-stats {
-    grid-template-columns: 1fr !important;
   }
 
   .feature-grid {
