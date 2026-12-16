@@ -150,7 +150,7 @@
         <h1>Getting Started</h1>
         
         <h2>Installation</h2>
-        <p>uSort-M requires Python 3.8 or later. The demultiplexing dependencies, which <code>[all]</code> includes, require Python 3.9 or later.</p>
+        <p>uSort-M requires Python 3.9 or later.</p>
         
         <pre><code class="language-bash"># Install from source
 git clone https://github.com/FordyceLab/usortm.git
@@ -166,13 +166,13 @@ pip install -e ".[all]"</code></pre>
         <p>The registry carries only publicly available prices. Twist Gene Pools pricing is not public, so for sequences over 350 bp <code>plan</code> and <code>estimate</code> report a synthesis cost of $0 and print a warning; the other cost components are unaffected. <code>estimate</code> takes a quoted price with <code>--actual-synthesis</code>. To include Gene Pools pricing everywhere, write a <code>twist_gene_pools.toml</code> from your own quote (same format as the files in the registry) and place it in <code>~/.config/synthesis-methods/methods/</code>. Twist Gene Fragments pricing is also absent, so <code>estimate</code> shows <code>$nan</code> for direct synthesis unless you add a <code>twist_gene_fragments.toml</code> in the same way.</p>
 
         <h3>Optional Dependencies</h3>
-        <p>The base installation covers <code>estimate</code> and <code>plan</code>. Processing sequencing data with <code>demux</code>, <code>pick</code>, and <code>report</code> needs both the <code>demux</code> and <code>viz</code> extras:</p>
+        <p>We recommend installing <code>[all]</code>. For a smaller installation, include at least the <code>demux</code> extra, which every <code>usortm</code> command currently needs, including <code>estimate</code> and <code>plan</code>:</p>
 
-        <pre><code class="language-bash"># Plots and plate maps (matplotlib, seaborn, bokeh)
-pip install -e ".[viz]"
-
-# Demultiplexing and pileups (biopython, bionumpy, pysam, seqviewer)
+        <pre><code class="language-bash"># Required by all commands (biopython, bionumpy, pysam, seqviewer)
 pip install -e ".[demux]"
+
+# Plots and plate maps (matplotlib, seaborn, bokeh)
+pip install -e ".[viz]"
 
 # Running demux on a remote server (fabric, paramiko)
 pip install -e ".[remote]"
