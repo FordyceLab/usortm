@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>uSort-M - Rapid and low-cost parsed variant library generation</title>
+
+  <!-- Apply theme immediately to prevent flash -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const hour = new Date().getHours();
+      const isNight = hour >= 20 || hour < 7;
+      const theme = savedTheme || (prefersDark || isNight ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <!-- Critical CSS for instant theme application -->
+  <style>
+    :root {
+      --color-bg: #fafafa;
+      --color-sidebar: #f5f5f5;
+      --color-text: #333;
+      --color-card-bg: white;
+      --color-border: #e5e5e5;
+    }
+    [data-theme="dark"] {
+      --color-bg: #1c1c1e;
+      --color-sidebar: #242424;
+      --color-text: #f2f2f2;
+      --color-card-bg: #2c2c2e;
+      --color-border: #3a3a3c;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+    }
+    .sidebar {
+      background: var(--color-sidebar);
+    }
+    /* Page transition - only animate main content */
+    .main {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../../docs/images/Thumbnail.png" type="image/png">
+  <!-- Highlight.js for code syntax highlighting -->
+  <!-- Using custom theme-aware syntax highlighting from style.css -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <!-- Code copy button functionality -->
+  <script src="../../docs/code-copy.js"></script>
+  <style>
+    
+    .stat-box {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+    
+    .stat-box .label {
+      font-size: 0.7rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+    
+    .stat-box .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Make primary metrics bigger */
+    .stat-box.primary .value {
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .stat-box .value.accent { color: var(--color-accent); }
+
+    /* Library type pill toggle */
+    .library-type-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      background: var(--color-sidebar);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      width: fit-content;
+      margin: 1rem auto 0.5rem;
+    }
+
+    .toggle-btn {
+      padding: 0.375rem 0.875rem;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: var(--color-text-muted);
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+      line-height: 1;
+    }
+
+    .toggle-btn:hover {
+      color: var(--color-text);
+    }
+
+    .toggle-btn.active {
+      background: var(--color-bg);
+      color: var(--color-text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .toggle-btn.active {
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    /* Simulation parameters — small chips matching the design language */
+    .plot-parameters {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0;
+      background: transparent;
+      border: none;
+    }
+
+    .plot-parameters .param {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      padding: 0.3rem 0.65rem;
+      background: var(--color-sidebar);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+
+    .plot-parameters .param-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .plot-parameters .param-value {
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dynamic timeline */
+    .dynamic-timeline {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 1rem;
+      flex: 1;
+    }
+    
+    .timeline-header {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--color-text);
+    }
+    
+    .timeline-step {
+      display: flex;
+      align-items: flex-start;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--color-border);
+      position: relative;
+    }
+    
+    .timeline-step:last-child {
+      border-bottom: none;
+    }
+    
+    .timeline-step .step-day {
+      font-weight: 600;
+      color: var(--color-accent);
+      min-width: 85px;
+      font-size: 0.8rem;
+    }
+    
+    .timeline-step .step-info {
+      flex: 1;
+    }
+    
+    .timeline-step .step-task {
+      font-size: 0.85rem;
+      color: var(--color-text);
+    }
+    
+    .timeline-step .step-detail {
+      font-size: 0.7rem;
+      color: var(--color-text-muted);
+      margin-top: 0.125rem;
+    }
+    
+    .timeline-step .step-detail a {
+      color: var(--color-link);
+    }
+
+    /* Contingency chips (e.g., sequencing in-house vs. service) — smaller pills */
+    .contingency-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 0.35rem;
+    }
+
+    .contingency-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.55rem 0.18rem 0.45rem;
+      background: var(--color-sidebar);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      line-height: 1;
+      color: var(--color-text);
+    }
+
+    .contingency-chip::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .contingency-chip--inhouse::before { background: var(--color-accent); }
+    .contingency-chip--service::before { background: #6b7280; }
+    [data-theme="dark"] .contingency-chip--service::before { background: #9ca3af; }
+
+    .contingency-chip-name {
+      font-weight: 600;
+    }
+
+    .contingency-chip-name a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--color-text-light);
+    }
+
+    .contingency-chip-name a:hover {
+      color: var(--color-link);
+      border-bottom-color: var(--color-link);
+    }
+
+    .contingency-chip-time {
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contingency-chip-time::before {
+      content: '·';
+      margin: 0 0.25rem;
+      color: var(--color-text-light);
+    }
+    
+    /* Timeline estimator heading: generous spacing on desktop, tight on mobile */
+    .timeline-title {
+      text-align: center;
+      margin-top: 6rem;
+    }
+
+    @media (max-width: 1240px) {
+      .timeline-title {
+        margin-top: 2.5rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      /* Touch-friendly toggle buttons (~44pt min target) */
+      .library-type-toggle { padding: 0.35rem; }
+      .toggle-btn {
+        padding: 0.65rem 1.1rem;
+        font-size: 0.95rem;
+        min-height: 44px;
+      }
+
+      /* Synthesis footnote: readable on mobile (was 0.75rem, too small) */
+      .synthesis-footnote {
+        font-size: 0.85rem !important;
+        line-height: 1.55 !important;
+      }
+
+      /* Compact quick stats */
+      .stat-box { padding: 0.75rem; }
+      .stat-box.primary .value { font-size: 1.5rem; }
+      .stat-box .value { font-size: 1.1rem; }
+
+      /* Compact timeline */
+      .dynamic-timeline { padding: 0.75rem; }
+      .timeline-header { font-size: 0.85rem; margin-bottom: 0.5rem; }
+      .timeline-step { padding: 0.35rem 0; }
+      .timeline-step .step-day { min-width: 64px; font-size: 0.7rem; }
+      .timeline-step .step-task { font-size: 0.78rem; }
+      .timeline-step .step-detail { font-size: 0.66rem; }
+
+      .contingency-chips { gap: 0.25rem; margin-top: 0.3rem; }
+      .contingency-chip { font-size: 0.62rem; padding: 0.15rem 0.45rem 0.15rem 0.4rem; gap: 0.3rem; }
+    }
+
+    .timeline-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 720px;
+      margin: 0 auto 2rem;
+    }
+    .timeline-section .plot-parameters { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <a href="index.html" class="sidebar-header">
+        <img src="../../docs/images/Thumbnail.png" alt="uSort-M">
+        <h1>uSort-M</h1>
+      </a>
+      <div class="sidebar-search" id="site-search-wrapper">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 14l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input type="text" id="site-search-input" placeholder="Search docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation">
+        </div>
+        <div class="search-results" id="site-search-results"></div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li><a href="index.html" class="active">Overview</a></li>
+        <li><a href="../../docs/getting-started.html">Getting Started</a></li>
+      </ul>
+      
+      <div class="sidebar-section">Workflow</div>
+      <ul class="sidebar-nav">
+        <li><a href="../../docs/workflow.html">Protocol Overview</a></li>
+        <li><a href="../../docs/library-design.html">Library Design</a></li>
+        <li><a href="../../docs/sorting.html">FACS Sorting</a></li>
+        <li><a href="../../docs/barcoding.html">PCR Barcoding</a></li>
+        <li><a href="../../docs/demultiplexing.html">Demultiplexing</a></li>
+        <li><a href="../../docs/hitpicking.html">Hit Picking</a></li>
+      </ul>
+
+      <div class="sidebar-section">Reference</div>
+      <ul class="sidebar-nav">
+        <li><a href="../../docs/cli.html">CLI Reference</a></li>
+        <li><a href="../../docs/api.html">Python API</a></li>
+      </ul>
+      
+      <div class="sidebar-section">Links</div>
+      <ul class="sidebar-nav">
+        <li><a href="https://github.com/FordyceLab/usortm" target="_blank">GitHub</a></li>
+        <li><a href="https://www.fordycelab.com" target="_blank">Fordyce Lab</a></li>
+      </ul>
+    </nav>
+
+    <!-- Theme toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="theme-toggle-icon" id="theme-icon">
+        <svg class="theme-svg" id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="theme-svg" id="icon-sun" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </span>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="content">
+        
+        <!-- Hero Section -->
+        <section class="hero">
+          <div class="hero-content">
+            <h1>uSort-M</h1>
+            <p class="tagline">Rapid and low-cost parsed variant library generation</p>
+            <p>
+              uSort-M converts pooled DNA libraries into collections of isolated and 
+              verified sequences. uSort-M achieves significant (often <b>>10x</b>) 
+              cost savings compared to direct gene synthesis. For most libraries,
+              the time required to clone, sort, barcode, and sequence-verify thousands 
+              of sequences is often less than <b>10 days</b>.
+            </p>
+            <div style="margin-top: 1rem;">
+              <a href="../../docs/getting-started.html" class="btn btn-primary">Get Started</a>
+              <a href="https://github.com/FordyceLab/usortm" class="btn btn-secondary" target="_blank">View on GitHub</a>
+              <a href="https://doi.org/10.64898/2026.01.12.699065" class="btn btn-secondary" target="_blank">Read Preprint</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Method Overview Figure -->
+        <section>
+          <figure class="method-figure">
+            <img src="../../docs/images/method-overview.png" alt="uSort-M workflow: pooled library to FACS sorting to barcoding to sequencing to arrayed clones">
+          </figure>
+          <p>
+            From a pooled DNA library, uSort-M uses multiplex
+            assembly (e.g., Golden Gate or Gibson) to generate a plasmid library for transformation 
+            into <i>E. coli</i>. Single cells are isolated via FACS, barcoded by well-specific PCR, 
+            sequenced, and cherry-picked into a final arrayed library.
+          </p>
+        </section>
+
+        <!-- Timeline Estimator -->
+        <section>
+          <h2 class="timeline-title">How long will it take?</h2>
+
+          <p class="input-sentence input-sentence--centered">My gene is&nbsp;<input type="number" id="seq-length" value="300" min="100" max="1500" step="50">&nbsp;bp in length and I want to&nbsp;parse&nbsp;<input type="number" id="library-size" value="500" min="50" max="5000" step="50">&nbsp;variants.</p>
+
+          <!-- Library Type Toggle -->
+          <div class="library-type-toggle">
+            <button class="toggle-btn active" data-type="full-gene">Full Gene</button>
+            <button class="toggle-btn" data-type="substitution">Substitution</button>
+          </div>
+
+          <!-- Synthesis assumption -->
+          <p class="synthesis-footnote" style="margin-top: 0; margin-bottom: 1.25rem; padding: 0.25rem 0.75rem; background: transparent; font-size: 0.75rem; line-height: 1.5; color: var(--color-text-light); opacity: 0.85; text-align: center;">
+            <span style="display: block; margin-top: 0;">
+              <strong>uSort-M:</strong> <span id="usortm-assumption">0-300 bp uses IDT oPools or Twist Oligo Pools; &gt;300 bp uses 30 bp substitution library cloned into full-length gene</span>.
+            </span>
+          </p>
+
+          <div class="timeline-section">
+            <div class="stat-box primary">
+              <div class="label">Total Time</div>
+              <div class="value accent"><span id="total-days">6</span> <span style="font-size: 0.5em; color: var(--color-text-muted); font-weight: 400;">days</span></div>
+            </div>
+            <div class="plot-parameters">
+              <span class="param"><span class="param-label">Fold sampling:</span> <span class="param-value" id="param-fold-sampling">8.5×</span></span>
+              <span class="param"><span class="param-label">Library skew:</span> <span class="param-value" id="param-skew">4× (Q90/Q10)</span></span>
+              <span class="param"><span class="param-label">Growth rate:</span> <span class="param-value" id="param-growth">67%</span></span>
+              <span class="param"><span class="param-label">PCR failure:</span> <span class="param-value" id="param-pcr-fail">3%</span></span>
+            </div>
+            <div class="dynamic-timeline">
+              <div class="timeline-header">Estimated Timeline</div>
+              <div id="timeline-steps">
+                <!-- Filled dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section>
+          <h2>Quick Start</h2>
+          <pre><code class="language-bash"># Install uSort-M
+git clone https://github.com/FordyceLab/usortm.git
+cd usortm
+pip install -e ".[all]"
+
+# Quick cost estimate
+usortm estimate --library-size 500 --seq-length 300
+
+# Plan a full experiment
+usortm plan variants.csv --output my_project/</code></pre>
+          <p>
+            See the <a href="../../docs/getting-started.html">Getting Started</a> guide for detailed installation and usage instructions.
+          </p>
+        </section>
+
+        <!-- Citation -->
+        <section>
+          <h2>Citation</h2>
+          <p>If you use uSort-M in your research, please cite:</p>
+          <blockquote style="background: var(--color-sidebar); padding: 1rem; border-radius: 6px; border-left: 4px solid var(--color-accent);">
+            Olivas MB, Almhjell PJ, Brixi LK, Shanahan JD, Fordyce PM. <strong>uSort-M: Scalable isolation of user-defined sequences from diverse pooled libraries.</strong> <em>bioRxiv</em> (2026).
+          </blockquote>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+          <p>
+            uSort-M is developed by the <a href="https://www.fordycelab.com">Fordyce Lab</a> at Stanford University.
+          </p>
+          <p style="font-size: 0.85em; color: var(--color-text-muted); margin-top: 0.5rem;">
+            This site uses Google Analytics to understand documentation usage patterns. We anonymize IP addresses and do not collect personally identifiable information.
+          </p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Timeline estimator -->
+  <script type="module">
+// Fold-sampling needed for 90% coverage, simulated with usortm.simulate.sortm.find_fold_sampling.
+// Oligo pools (<=350 bp, and the short inserts of substitution libraries) are more skewed
+// than gene pools (>350 bp).
+const SAMPLING = {
+  oligoPool: { foldSampling: 8.5, skew: 4 },
+  genePool:  { foldSampling: 6,   skew: 1.5 },
+};
+
+function getLibraryType() {
+  const btn = document.querySelector('.toggle-btn.active');
+  return btn ? btn.dataset.type : 'full-gene';
+}
+
+function updateUI() {
+  const libSize = parseInt(document.getElementById("library-size").value) || 500;
+  const seqLen = parseInt(document.getElementById("seq-length").value) || 300;
+
+  const isSubstitution = getLibraryType() === 'substitution';
+  const { foldSampling, skew } = isSubstitution || seqLen <= 350 ? SAMPLING.oligoPool : SAMPLING.genePool;
+
+  document.getElementById("param-fold-sampling").textContent = `${foldSampling}×`;
+  document.getElementById("param-skew").textContent = `${skew}× (Q90/Q10)`;
+
+  const plates = Math.max(1, Math.ceil(libSize * foldSampling / 384));
+  document.getElementById("total-days").textContent = updateTimeline(plates, libSize, seqLen, foldSampling);
+
+  updateFootnoteAssumptions(seqLen);
+}
+
+function updateFootnoteAssumptions(seqLen) {
+  const usortmAssumption = document.getElementById("usortm-assumption");
+  const libraryType = getLibraryType();
+
+  // Update uSort-M assumption based on library type and length
+
+  if (libraryType === 'substitution') {
+    usortmAssumption.innerHTML = `pool of 30 bp tiles from <a href="../../docs/library-design.html#library-size-skew">commercial vendor</a>, assembled into the full-length ${seqLen} bp ORF`;
+  } else {
+    if (seqLen <= 350) {
+      usortmAssumption.innerHTML = `pool of ${seqLen} bp oligos from <a href="../../docs/library-design.html#library-size-skew">commercial vendor</a>`;
+    } else {
+      usortmAssumption.innerHTML = `pooled ${seqLen} bp gene synthesis via <a href="../../docs/library-design.html#library-size-skew">Twist Gene Pools</a>`;
+    }
+  }
+}
+
+function updateTimeline(plates, libSize, seqLen, foldSampling) {
+  // Calculate timing
+  foldSampling = foldSampling ?? 4;
+  const wells = libSize * foldSampling;
+  const sortMins = plates * 8 + 30;  // 8 min/plate + 30 min setup (per protocol)
+  const sortHours = sortMins / 60;
+  const barcodeHours = plates * 50 / 60;
+  const seqGb = Math.ceil(wells * (seqLen + 100) * 100 / 1e9);
+
+  const sortDays = Math.max(1, Math.ceil((sortHours + 2) / 8));
+  const barcodeDays = Math.max(1, Math.ceil(barcodeHours / 8));
+  const barcodeStart = 2 + sortDays;
+  const seqStart = barcodeStart + barcodeDays;
+  // Sequencing duration ranges by contingency: in-house ONP ~1 day, Plasmidsaurus 3-4 days
+  const seqDaysMin = 1;
+  const seqDaysMax = 4;
+  const seqDays = seqDaysMax; // Use conservative for per-row labels
+  const hitpickStart = seqStart + seqDays;
+  const totalDaysMin = seqStart + seqDaysMin;
+  const totalDaysMax = hitpickStart;
+  const totalDaysRange = totalDaysMin === totalDaysMax ? `${totalDaysMin}` : `${totalDaysMin}–${totalDaysMax}`;
+
+  const formatTime = (hours) => {
+    if (hours < 1) return `${Math.round(hours * 60)} min`;
+    if (hours <= 8) return `${hours.toFixed(1)} hr`;
+    return `${(hours / 8).toFixed(1)} days`;
+  };
+
+  const steps = [
+    {
+      day: "Day 1",
+      task: "Assembly + Transformation",
+      detail: "Pooled Golden Gate/Gibson assembly"
+    },
+    {
+      day: sortDays > 1 ? `Days 2-${1 + sortDays}` : "Day 2",
+      task: "FACS Isolation",
+      detail: `${wells.toLocaleString()} wells across ${plates} plates (${formatTime(sortHours)})`
+    },
+    {
+      day: barcodeDays > 1 ? `Days ${barcodeStart}-${barcodeStart + barcodeDays - 1}` : `Day ${barcodeStart}`,
+      task: "PCR Barcoding",
+      detail: `${plates} plates barcoded + pooled (${formatTime(barcodeHours)})`
+    },
+    {
+      day: `Days ${seqStart}-${seqStart + seqDays - 1}`,
+      task: "Sequencing",
+      detail: `~${seqGb} Gb required
+        <div class="contingency-chips">
+          <span class="contingency-chip contingency-chip--inhouse">
+            <span class="contingency-chip-name">In-house ONP</span>
+            <span class="contingency-chip-time">~1 day (MinION)</span>
+          </span>
+          <span class="contingency-chip contingency-chip--service">
+            <span class="contingency-chip-name"><a href="https://www.plasmidsaurus.com/custom" target="_blank">Plasmidsaurus</a></span>
+            <span class="contingency-chip-time">3-4 days</span>
+          </span>
+        </div>`
+    },
+    {
+      day: `Day ${hitpickStart}`,
+      task: "Hit Picking",
+      detail: `Cherry-pick ${libSize.toLocaleString()} clones (${formatTime(libSize * 0.75 / 60)})`
+    },
+    {
+      day: `Day ${hitpickStart}`,
+      task: "Completed",
+      detail: "Arrayed library ready for screening"
+    }
+  ];
+
+  const container = document.getElementById("timeline-steps");
+  container.innerHTML = steps.map((s, i) => {
+    const arrowClass = (i === 0 || i === 5) ? ' has-arrow' : '';
+    return `
+      <div class="timeline-step${arrowClass}">
+        <div class="step-day">${s.day}</div>
+        <div class="step-info">
+          <div class="step-task">${s.task}</div>
+          <div class="step-detail">${s.detail}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return totalDaysRange;
+}
+
+// Event listeners
+document.getElementById("library-size").addEventListener("input", updateUI);
+document.getElementById("seq-length").addEventListener("input", updateUI);
+
+// Library type toggle
+document.querySelectorAll('.toggle-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    updateUI();
+  });
+});
+
+// Initial render
+updateUI();
+
+// Initialize highlight.js
+hljs.highlightAll();
+
+  </script>
+  
+  <!-- Theme toggle script -->
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+
+      updateThemeUI(newTheme);
+      document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: newTheme } }));
+    }
+    
+    function updateThemeUI(theme) {
+      const moon = document.getElementById('icon-moon');
+      const sun = document.getElementById('icon-sun');
+
+      if (theme === 'dark') {
+        moon.style.display = 'none';
+        sun.style.display = 'block';
+      } else {
+        moon.style.display = 'block';
+        sun.style.display = 'none';
+      }
+    }
+    
+    // Initialize theme
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const hour = new Date().getHours();
+      const isNight = hour >= 20 || hour < 7;
+      const theme = savedTheme || (prefersDark || isNight ? 'dark' : 'light');
+      
+      document.documentElement.setAttribute('data-theme', theme);
+      updateThemeUI(theme);
+    })();
+  </script>
+</body>
+</html>

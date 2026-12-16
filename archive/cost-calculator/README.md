@@ -1,9 +1,11 @@
-# Cost calculator (archived)
+# Cost and timeline calculator (archived)
 
 The interactive "What will it cost?" section from the docs home page, removed in
 December 2026 because vendor prices change and the published figures went out of date.
 It compared uSort-M with direct gene synthesis and site-directed mutagenesis by gene
-length and library size.
+length and library size. The section also estimated the days needed for each step, which
+depends on library size and fold-sampling rather than prices. That was removed at the same
+time to simplify the page; a version without prices is in `../timeline-estimator/`.
 
 `cost_data/` holds the curves exactly as published. They were already out of step with the
 package when archived: running the generator then gave different values. The generator

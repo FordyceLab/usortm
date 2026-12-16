@@ -500,51 +500,6 @@ a:hover {
   color: var(--color-text-muted);
 }
 
-/* Input sentence styling */
-.input-sentence {
-  font-size: 1.25rem;
-  line-height: 2.5;
-  margin: 2rem 0;
-}
-
-/* Timeline estimator sentence — uses &nbsp; to bind each input
-   to its surrounding word so values never orphan, while letting the rest wrap
-   at natural word boundaries. */
-.input-sentence--centered {
-  text-align: center;
-  line-height: 1.9;
-  margin: 1rem 0 0.25rem;
-}
-
-.input-sentence .inline-input {
-  display: inline-block;
-  vertical-align: baseline;
-}
-
-.input-sentence input[type="number"] {
-  width: 88px;
-  padding: 0.4rem 0.5rem;
-  font-size: 1.35rem;
-  font-weight: 600;
-  text-align: center;
-  border: 2px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-card-bg);
-  color: var(--color-accent);
-  transition: border-color 0.15s, background 0.3s;
-  /* Hide spinner on Firefox; let Chrome/Safari show them subtly */
-  -moz-appearance: textfield;
-}
-.input-sentence input[type="number"]::-webkit-outer-spin-button,
-.input-sentence input[type="number"]::-webkit-inner-spin-button {
-  opacity: 0.6;
-}
-
-.input-sentence input[type="number"]:focus {
-  outline: none;
-  border-color: var(--color-accent);
-}
-
 /* Results panel */
 .results-panel {
   display: grid;
@@ -1214,19 +1169,6 @@ pre:hover .code-copy-btn {
     max-width: 100%;
   }
 
-  .input-sentence {
-    font-size: 1rem;
-    line-height: 2.1;
-  }
-
-  /* Mobile-friendly touch target: ≥44px tall, but kept tight on width
-     so the sentence flows naturally on narrow viewports without stacking. */
-  .input-sentence input[type="number"] {
-    font-size: 1.05rem;
-    padding: 0.5rem 0.35rem;
-    min-height: 44px;
-  }
-
   .feature-grid {
     grid-template-columns: 1fr;
   }
@@ -1238,21 +1180,6 @@ pre:hover .code-copy-btn {
 @media (max-width: 480px) {
   .main {
     padding: 1.25rem 1.25rem;
-  }
-
-  /* Phone: tighter sentence so both phrases fit cleanly without orphaning.
-     Font drops to 0.9rem and inputs to ~54px so the longer second phrase fits in a 320-375 viewport. */
-  .input-sentence {
-    font-size: 0.9rem !important;
-    line-height: 2 !important;
-  }
-
-  .input-sentence input[type="number"] {
-    font-size: 0.95rem !important;
-    width: 54px !important;
-    min-width: 0;
-    padding: 0.4rem 0.25rem !important;
-    min-height: 40px !important;
   }
 
   pre {
