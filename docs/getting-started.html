@@ -150,7 +150,7 @@
         <h1>Getting Started</h1>
         
         <h2>Installation</h2>
-        <p>uSort-M requires Python 3.8 or later.</p>
+        <p>uSort-M requires Python 3.8 or later. The demultiplexing dependencies, which <code>[all]</code> includes, require Python 3.9 or later.</p>
         
         <pre><code class="language-bash"># Install from source
 git clone https://github.com/FordyceLab/usortm.git
@@ -163,16 +163,19 @@ pip install -e ".[all]"</code></pre>
 "$PY" -m pip install -e ".[all]"</code></pre>
 
         <h3>Synthesis Pricing</h3>
-        <p>The registry carries only publicly available prices. Twist Gene Pools pricing is not public, so for sequences over 350 bp <code>plan</code> and <code>estimate</code> report a synthesis cost of $0 and print a warning; the other cost components are unaffected. <code>estimate</code> takes a quoted price with <code>--actual-synthesis</code>. To include Gene Pools pricing everywhere, write a <code>twist_gene_pools.toml</code> from your own quote (same format as the files in the registry) and place it in <code>~/.config/synthesis-methods/methods/</code>.</p>
+        <p>The registry carries only publicly available prices. Twist Gene Pools pricing is not public, so for sequences over 350 bp <code>plan</code> and <code>estimate</code> report a synthesis cost of $0 and print a warning; the other cost components are unaffected. <code>estimate</code> takes a quoted price with <code>--actual-synthesis</code>. To include Gene Pools pricing everywhere, write a <code>twist_gene_pools.toml</code> from your own quote (same format as the files in the registry) and place it in <code>~/.config/synthesis-methods/methods/</code>. Twist Gene Fragments pricing is also absent, so <code>estimate</code> shows <code>$nan</code> for direct synthesis unless you add a <code>twist_gene_fragments.toml</code> in the same way.</p>
 
         <h3>Optional Dependencies</h3>
-        <p>The base installation includes cost estimation and CLI tools. Optional dependencies provide additional functionality:</p>
+        <p>The base installation covers <code>estimate</code> and <code>plan</code>. Processing sequencing data with <code>demux</code>, <code>pick</code>, and <code>report</code> needs both the <code>demux</code> and <code>viz</code> extras:</p>
 
-        <pre><code class="language-bash"># Visualization tools (matplotlib, bokeh)
+        <pre><code class="language-bash"># Plots and plate maps (matplotlib, seaborn, bokeh)
 pip install -e ".[viz]"
 
-# Demultiplexing tools (biopython, pysam)
+# Demultiplexing and pileups (biopython, bionumpy, pysam, seqviewer)
 pip install -e ".[demux]"
+
+# Running demux on a remote server (fabric, paramiko)
+pip install -e ".[remote]"
 
 # Development (pytest)
 pip install -e ".[dev]"
@@ -187,7 +190,7 @@ pip install -e ".[all]"</code></pre>
           <li><a href="https://github.com/lh3/minimap2" target="_blank">minimap2</a> (2.20+) &mdash; Reference alignment (<code>brew install minimap2</code> or <code>conda install minimap2</code>)</li>
           <li><a href="https://github.com/samtools/samtools" target="_blank">samtools</a> (1.16+) &mdash; BAM processing &amp; consensus (<code>brew install samtools</code> or <code>conda install samtools</code>)</li>
         </ul>
-        <p><code>usortm</code> auto-discovers dorado in common locations. You can also set <code>DORADO_PATH</code>, <code>MINIMAP2_PATH</code>, or <code>SAMTOOLS_PATH</code> environment variables.</p>
+        <p><code>usortm</code> looks for these tools on your <code>PATH</code>, and for dorado also in common locations such as <code>~/Downloads</code>. To use a specific copy, set the <code>DORADO_PATH</code>, <code>MINIMAP2_PATH</code>, or <code>SAMTOOLS_PATH</code> environment variable.</p>
         
         <h2>Quick Start</h2>
         
@@ -198,10 +201,10 @@ pip install -e ".[all]"</code></pre>
         
         <p>This displays:</p>
         <ul>
-          <li>Cost breakdown (synthesis, cloning, sorting, barcoding, sequencing)</li>
-          <li>Comparison with traditional gene synthesis</li>
-          <li>Effort estimates (plates, time)</li>
-          <li>Projected timeline</li>
+          <li>Expected coverage at the simulated sorting depth</li>
+          <li>Cost breakdown (synthesis, cloning, sorting, barcoding, sequencing, hit-picking)</li>
+          <li>Wells, plates, and working days for one round of sorting, compared with a second round that resynthesizes dropouts</li>
+          <li>Comparison with direct gene synthesis</li>
         </ul>
         
         <h3>2. Plan Your Experiment</h3>
@@ -209,23 +212,26 @@ pip install -e ".[all]"</code></pre>
         
         <pre><code>usortm plan variants.csv --output my_project/</code></pre>
         
-        <p>Your <code>variants.csv</code> should contain your variant definitions:</p>
+        <p><code>variants.csv</code> needs a <code>name</code> and a <code>sequence</code> column. Write the variable region in uppercase and any flanking sequence in lowercase; <code>demux</code> uses only the uppercase bases as the reference:</p>
         
-        <pre><code class="language-csv">name,mutation
-K44A,AAG->GCG
-G45A,GGC->GCG
-T46G,ACC->GGC</code></pre>
+        <pre><code class="language-csv">name,sequence
+K44A,ATGGCTGCG...
+G45A,ATGGCTAAA...
+T46G,ATGGCTAAA...</code></pre>
         
-        <p>This generates:</p>
-        <ul>
-          <li><code>my_project/usortm_project.json</code> - Project state tracking</li>
-          <li><code>my_project/sorting_instructions.md</code> - Wet lab guide</li>
-          <li><code>my_project/barcodes/</code> - Barcode assignments</li>
-          <li><code>my_project/mask_config.toml</code> - Barcode flanking sequences (editable)</li>
-        </ul>
+        <p>If you do not give <code>--skew</code>, <code>plan</code> asks which synthesis method you are using and takes the expected library skew from it. It then generates:</p>
+        
+        <pre><code>my_project/
+├── usortm_project.json         # Project state
+├── sorting_instructions.md     # Plate counts and bench checklist
+├── inputs/
+│   └── variants.csv            # Copy of your variant list
+└── config/
+    ├── mask_config.toml        # Barcode flanking sequences (placeholder)
+    └── barcodes/               # Barcode assignments</code></pre>
         
         <h3>3. Follow the Wet Lab Workflow</h3>
-        <p>The generated <code>sorting_instructions.md</code> contains detailed protocols for:</p>
+        <p><code>sorting_instructions.md</code> lists the number of wells and plates to sort, with a checklist for each stage. The <a href="workflow.html">workflow pages</a> give the full protocols.</p>
         
         <div class="timeline">
           <div class="timeline-item">
@@ -246,17 +252,46 @@ T46G,ACC->GGC</code></pre>
           </div>
         </div>
         
-        <h3>4. Process Sequencing Data</h3>
+        <p>Once the library is amplified, you can measure its actual skew from a shallow sequencing run and adjust the sorting depth before the sort (see <a href="cli.html#skew"><code>usortm skew</code></a>):</p>
+        
+        <pre><code class="language-bash">usortm skew library.fastq --project my_project/</code></pre>
+        
+        <h3>4. Describe Your Construct</h3>
+        <p>Dorado finds each barcode by the sequence on either side of it, which is specific to your plasmid backbone. The <code>mask_config.toml</code> written by <code>plan</code> holds placeholder sequences from another construct. Run with those, <code>demux</code> assigns almost no reads to wells.</p>
+        <p>Write a FASTA of one full read from your construct, replacing the forward barcode, the variable region, and the reverse barcode with <code>N</code>s. Shown in three parts here, without the spaces and comments in the real file:</p>
+        
+        <pre><code>&gt;read_template
+...CACTCCAACC NNNNNNNNNNNNNNNNNNNNNNNN CCGGCCCCTG...   # forward barcode (24 N)
+...GTGACGCATG NNNNNNNN...NNNNNNNN      TGACTCGAGC...   # variable region (one N per base)
+...CATCTGCAT  NNNNNNNNNNNNNNNNNNNNNNNN GGAGAGGGTG...   # reverse barcode (24 N)</code></pre>
+        
+        <p>Pass it to <code>demux</code> with <code>--read-template</code>. The barcode masks and the sequence flanking the variable region are both read from it. For the Fordyce Lab backbones, built-in presets are available instead (<code>usortm config list</code>).</p>
+        
+        <div class="callout">
+          <strong>Multiple substitutions per variant:</strong> with <code>--read-template</code>, a well is assigned only if it differs from the parent sequence by at most one amino acid. If your variants carry more than one change, put the mask sequences in <code>config/mask_config.toml</code> and omit <code>--read-template</code>.
+        </div>
+        
+        <h3>5. Process Sequencing Data</h3>
         <p>After receiving sequencing data:</p>
         
-        <pre><code class="language-bash"># Demultiplex reads (using library CSV for variant calling)
-usortm demux my_project/ --fastq data.fastq --library-csv variants.csv
+        <pre><code class="language-bash"># Assign reads to wells and call variants
+usortm demux my_project/ --fastq data.fastq --library-csv variants.csv \
+  --read-template read_template.fasta
 
 # Generate hit-picking list
 usortm pick my_project/
 
 # Create final report
 usortm report my_project/</code></pre>
+        
+        <p>The main outputs are:</p>
+        <ul>
+          <li><code>my_project/summary.html</code> - Summary page with coverage and per-well results</li>
+          <li><code>my_project/demux_output/plate_map.html</code> - Interactive plate map</li>
+          <li><code>my_project/pick/integra_assist_input/</code> - Hit-picking lists for the Integra ASSIST</li>
+          <li><code>my_project/report/</code> - Plate maps, final mapping, and missing variants as CSV</li>
+          <li><code>my_project/usortm_report_round1.zip</code> - Report, hit-picking lists, and pileups for sharing</li>
+        </ul>
         
         <h2>Example Workflow</h2>
         <p>Here's a complete example for a 500-variant library:</p>
@@ -269,17 +304,18 @@ variant_002,ATGGCG...
 EOF
 
 # Plan experiment
-usortm plan variants.csv --output acyp_library/ --seq-length 297
+usortm plan variants.csv --output acyp_library/
 
 # [Perform wet lab steps]
 # [Receive sequencing data]
 
 # Process results
-usortm demux acyp_library/ --fastq nanopore_data.fastq --library-csv variants.csv
+usortm demux acyp_library/ --fastq nanopore_data.fastq --library-csv variants.csv \
+  --read-template read_template.fasta
 usortm pick acyp_library/
 usortm report acyp_library/
 
-# Final outputs in acyp_library/report/</code></pre>
+# Open acyp_library/summary.html for the results</code></pre>
         
         <h2>Next Steps</h2>
         <ul>
