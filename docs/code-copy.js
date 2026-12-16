@@ -72,18 +72,17 @@ document.addEventListener('DOMContentLoaded', function() {
 // Copy buttons that take their text from a <template>, such as the citation card
 document.addEventListener('DOMContentLoaded', function() {
   document.querySelectorAll('[data-copy-from]').forEach(function(button) {
-    const labelEl = button.querySelector('span') || button;
-    const label = labelEl.textContent;
+    const label = button.textContent;
     button.addEventListener('click', async function() {
       const source = document.getElementById(button.dataset.copyFrom);
       try {
         await navigator.clipboard.writeText(source.content.textContent);
-        labelEl.textContent = 'Copied';
+        button.textContent = 'Copied';
       } catch (err) {
         console.error('Failed to copy:', err);
-        labelEl.textContent = 'Copy failed';
+        button.textContent = 'Copy failed';
       }
-      setTimeout(function() { labelEl.textContent = label; }, 2000);
+      setTimeout(function() { button.textContent = label; }, 2000);
     });
   });
 });

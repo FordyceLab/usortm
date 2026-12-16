@@ -791,91 +791,49 @@ pre:hover .code-copy-btn {
 .citation {
   background: var(--color-card-bg);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 1.5rem 1.75rem 1rem;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
   margin: 1rem 0 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.citation-source {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-accent);
-  margin-bottom: 0.5rem;
-}
-
-.citation-source span {
-  font-weight: 400;
-  color: var(--color-text-muted);
-  margin-left: 0.35rem;
 }
 
 .citation-title {
   display: block;
-  font-size: 1.125rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--color-text);
-  text-wrap: balance;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
 }
 
 .citation-title:hover {
   color: var(--color-link);
 }
 
-.citation-authors {
+.citation-authors,
+.citation-source {
   font-size: 0.9rem;
   color: var(--color-text-muted);
-}
-
-.citation-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-top: 1.25rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.citation-doi {
-  font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
 
 .citation-actions {
   display: flex;
-  gap: 0.25rem;
-  margin: 0 -0.6rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 
 .citation-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.6rem;
+  padding: 0.4rem 0.8rem;
   font: 500 0.8125rem var(--font-sans);
-  color: var(--color-text-muted);
-  background: none;
-  border: 0;
+  color: var(--color-text);
+  background: var(--color-sidebar);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   cursor: pointer;
 }
 
 .citation-actions button:hover {
-  color: var(--color-accent);
-  background: var(--color-accent-light);
-}
-
-.citation-actions svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
+  background: var(--color-border);
 }
 
 @media (hover: none) {
